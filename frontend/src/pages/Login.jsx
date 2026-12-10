@@ -27,12 +27,44 @@ function Login() {
         }
       )
 
-      // Save JWT token and user details
-      localStorage.setItem('token', response.data.token)
-      localStorage.setItem('user', JSON.stringify(response.data.user))
+      const { token, user } = response.data
 
-      // Open Home page after successful login
-      navigate('/home')
+      // Save JWT token and user details
+      localStorage.setItem('token', token)
+      localStorage.setItem('user', JSON.stringify(user))
+
+      // Redirect according to account type and role
+      if (user.accountType === 'superadmin') {
+        navigate('/dashboard/super-admin')
+      } 
+      else if (user.accountType === 'admin') {
+        if (user.role === 'rte') {
+          navigate('/dashboard/rte')
+        } 
+        else if (user.role === 'ssd') {
+          navigate('/dashboard/ssd')
+        } 
+        else if (user.role === 'pat') {
+          navigate('/dashboard/pat')
+        } 
+        else {
+          setError('Invalid admin role.')
+        }
+      } 
+      else if (user.accountType === 'user') {
+        if (user.role === 'student') {
+          navigate('/dashboard/student')
+        } 
+        else if (user.role === 'parent') {
+          navigate('/dashboard/parent')
+        } 
+        else {
+          setError('Invalid user role.')
+        }
+      } 
+      else {
+        setError('Invalid account details.')
+      }
 
     } catch (err) {
       setError(

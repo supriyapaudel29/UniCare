@@ -1,3 +1,4 @@
+
 const mongoose = require('mongoose');
 
 const userSchema = new mongoose.Schema(
@@ -21,16 +22,38 @@ const userSchema = new mongoose.Schema(
       required: true
     },
 
+    // Student ID is only required for student accounts
     studentId: {
       type: String,
-      required: true,
-      unique: true
+      unique: true,
+      sparse: true,
+      trim: true
     },
 
+    linkedStudent: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    default: null
+   },
+
+    // Main account type
+    accountType: {
+      type: String,
+      enum: ['superadmin', 'admin', 'user'],
+      required: true
+    },
+
+    // Specific role under Admin or User
     role: {
       type: String,
-      enum: ['student', 'staff', 'parent'],
-      default: 'student'
+      enum: ['superadmin', 'rte', 'ssd', 'pat', 'student', 'parent'],
+      required: true
+    },
+
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null
     }
   },
   { timestamps: true }

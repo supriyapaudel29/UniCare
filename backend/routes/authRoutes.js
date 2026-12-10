@@ -1,12 +1,19 @@
 const express = require('express');
 const router = express.Router();
 
-const { signup, login } = require('../controllers/authController');
+const {
+  login,
+  createAdmin,
+  createUser
+} = require('../controllers/authController');
 
-// Student Signup
-router.post('/signup', signup);
+const { protect } = require('../middleware/authMiddleware');
 
-// Student Login
+// Public route: Login
 router.post('/login', login);
+
+// Protected routes: Account creation
+router.post('/admins', protect, createAdmin);
+router.post('/users', protect, createUser);
 
 module.exports = router;
