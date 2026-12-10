@@ -1,0 +1,406 @@
+.ssd-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f7f9f5;
+  color: #181818;
+  font-family: Arial, sans-serif;
+}
+
+.ssd-sidebar {
+  width: 250px;
+  background: #ffffff;
+  border-right: 1px solid #e5e9e2;
+  padding: 25px 18px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.ssd-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #3f5a56;
+  padding: 0 8px 35px;
+}
+
+.ssd-brand h2 {
+  margin: 0;
+  font-size: 23px;
+}
+
+.ssd-brand span {
+  font-size: 11px;
+  color: #74bf44;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.ssd-close,
+.ssd-menu {
+  display: none;
+}
+
+.ssd-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ssd-nav button,
+.ssd-logout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #606163;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.ssd-nav button:hover,
+.ssd-nav button.active {
+  background: #e1ebd2;
+  color: #3f5a56;
+  font-weight: bold;
+}
+
+.ssd-logout {
+  margin-top: auto;
+  color: #c0392b;
+}
+
+.ssd-logout:hover {
+  background: #fff0ee;
+}
+
+.ssd-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.ssd-header {
+  min-height: 85px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e9e2;
+  padding: 15px 35px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ssd-header h2 {
+  margin: 0 0 5px;
+  font-size: 20px;
+  color: #181818;
+}
+
+.ssd-header p {
+  margin: 0;
+  font-size: 13px;
+  color: #777;
+}
+
+.ssd-profile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.ssd-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #e1ebd2;
+  color: #3f5a56;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.ssd-profile strong,
+.ssd-profile span {
+  display: block;
+}
+
+.ssd-profile strong {
+  font-size: 13px;
+}
+
+.ssd-profile span {
+  font-size: 11px;
+  color: #777;
+  margin-top: 4px;
+}
+
+.ssd-content {
+  padding: 35px;
+}
+
+.ssd-welcome {
+  background: #e1ebd2;
+  border-radius: 12px;
+  padding: 35px;
+  margin-bottom: 30px;
+}
+
+.ssd-welcome h1 {
+  color: #3f5a56;
+  margin: 0 0 10px;
+  font-size: 28px;
+}
+
+.ssd-welcome p {
+  color: #606163;
+  margin: 0;
+}
+
+.ssd-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.ssd-cards button {
+  background: #ffffff;
+  border: 1px solid #e5e9e2;
+  border-radius: 12px;
+  padding: 25px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.ssd-cards button:hover {
+  border-color: #74bf44;
+  transform: translateY(-3px);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.06);
+}
+
+.ssd-card-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: #e1ebd2;
+  color: #3f5a56;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.ssd-cards h3 {
+  margin: 0 0 8px;
+  color: #3f5a56;
+}
+
+.ssd-cards p {
+  margin: 0;
+  color: #777;
+  font-size: 14px;
+}
+
+.ssd-form-card {
+  max-width: 650px;
+  background: #ffffff;
+  border: 1px solid #e5e9e2;
+  border-radius: 12px;
+  padding: 30px;
+}
+
+.ssd-form-card h2 {
+  margin: 0 0 8px;
+  color: #3f5a56;
+}
+
+.ssd-form-card > p {
+  color: #777;
+  font-size: 14px;
+  margin-bottom: 25px;
+}
+
+.ssd-form-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.ssd-form-card label {
+  font-size: 13px;
+  font-weight: bold;
+  margin: 14px 0 8px;
+}
+
+.ssd-form-card input {
+  padding: 13px;
+  border: 1px solid #d9ded5;
+  border-radius: 7px;
+  outline: none;
+  font-size: 14px;
+}
+
+.ssd-form-card input:focus {
+  border-color: #74bf44;
+  box-shadow: 0 0 0 2px rgba(116, 191, 68, 0.12);
+}
+
+.ssd-form-card small {
+  color: #777;
+  margin-top: 8px;
+}
+
+.ssd-form-card form button {
+  margin-top: 25px;
+  padding: 14px;
+  border: none;
+  border-radius: 7px;
+  background: #74bf44;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.ssd-form-card form button:hover {
+  background: #5da832;
+}
+
+.ssd-form-card form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ssd-success,
+.ssd-error {
+  padding: 12px;
+  border-radius: 7px;
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+.ssd-success {
+  background: #e8f5e1;
+  color: #347a24;
+}
+
+.ssd-error {
+  background: #fdebea;
+  color: #b42318;
+}
+
+.ssd-overlay {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .ssd-sidebar {
+    position: fixed;
+    z-index: 10;
+    top: 0;
+    bottom: 0;
+    left: -270px;
+    transition: left 0.25s;
+  }
+
+  .ssd-sidebar.open {
+    left: 0;
+  }
+
+  .ssd-close {
+    display: block;
+    margin-left: auto;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .ssd-menu {
+    display: block;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .ssd-header {
+    padding: 15px;
+    gap: 12px;
+  }
+
+  .ssd-profile {
+    margin-left: auto;
+  }
+
+  .ssd-content {
+    padding: 20px 15px;
+  }
+
+  .ssd-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .ssd-welcome {
+    padding: 25px;
+  }
+
+  .ssd-welcome h1 {
+    font-size: 23px;
+  }
+
+  .ssd-form-card {
+    padding: 20px;
+  }
+
+  .ssd-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    background: rgba(0, 0, 0, 0.35);
+  }
+}
+
+
+
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 40px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #888888;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.password-toggle svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.7;
+}
+
+.password-toggle:hover {
+  color: #606163;
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { Eye, EyeOff, GraduationCap } from 'lucide-react'
 
@@ -21,48 +21,35 @@ function Login() {
     try {
       const response = await axios.post(
         'http://localhost:5000/api/auth/login',
-        {
-          email,
-          password
-        }
+        { email, password }
       )
 
       const { token, user } = response.data
 
-      // Save JWT token and user details
       localStorage.setItem('token', token)
       localStorage.setItem('user', JSON.stringify(user))
 
-      // Redirect according to account type and role
       if (user.accountType === 'superadmin') {
         navigate('/dashboard/super-admin')
-      } 
-      else if (user.accountType === 'admin') {
+      } else if (user.accountType === 'admin') {
         if (user.role === 'rte') {
           navigate('/dashboard/rte')
-        } 
-        else if (user.role === 'ssd') {
+        } else if (user.role === 'ssd') {
           navigate('/dashboard/ssd')
-        } 
-        else if (user.role === 'pat') {
+        } else if (user.role === 'pat') {
           navigate('/dashboard/pat')
-        } 
-        else {
+        } else {
           setError('Invalid admin role.')
         }
-      } 
-      else if (user.accountType === 'user') {
+      } else if (user.accountType === 'user') {
         if (user.role === 'student') {
           navigate('/dashboard/student')
-        } 
-        else if (user.role === 'parent') {
+        } else if (user.role === 'parent') {
           navigate('/dashboard/parent')
-        } 
-        else {
+        } else {
           setError('Invalid user role.')
         }
-      } 
-      else {
+      } else {
         setError('Invalid account details.')
       }
 
@@ -149,7 +136,11 @@ function Login() {
             </div>
 
             {error && (
-              <p style={{ color: 'red', fontSize: '14px', marginBottom: '12px' }}>
+              <p style={{
+                color: 'red',
+                fontSize: '14px',
+                marginBottom: '12px'
+              }}>
                 {error}
               </p>
             )}
@@ -166,10 +157,6 @@ function Login() {
               {loading ? 'Signing In...' : 'Sign In'}
             </button>
           </form>
-
-          <div className="signup-link">
-            Don't have an account? <Link to="/signup">Create Account</Link>
-          </div>
 
           <p className="login-note">
             © 2026 UniCare. All rights reserved.
