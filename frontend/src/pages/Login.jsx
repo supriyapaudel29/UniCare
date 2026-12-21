@@ -12,6 +12,32 @@ function Login() {
 
   const navigate = useNavigate()
 
+  const redirectUser = (user) => {
+    if (user.accountType === 'superadmin') {
+      navigate('/dashboard/super-admin')
+    } else if (user.accountType === 'admin') {
+      if (user.role === 'rte') {
+        navigate('/dashboard/rte')
+      } else if (user.role === 'ssd') {
+        navigate('/dashboard/ssd')
+      } else if (user.role === 'pat') {
+        navigate('/dashboard/pat')
+      } else {
+        navigate('/dashboard/additional-role')
+      }
+    } else if (user.accountType === 'user') {
+      if (user.role === 'student') {
+        navigate('/dashboard/student')
+      } else if (user.role === 'parent') {
+        navigate('/dashboard/parent')
+      } else {
+        setError('Invalid user role.')
+      }
+    } else {
+      setError('Invalid account details.')
+    }
+  }
+
   const handleLogin = async (e) => {
     e.preventDefault()
 
@@ -29,28 +55,10 @@ function Login() {
       localStorage.setItem('token', token)
       localStorage.setItem('user', JSON.stringify(user))
 
-      if (user.accountType === 'superadmin') {
-        navigate('/dashboard/super-admin')
-      } else if (user.accountType === 'admin') {
-        if (user.role === 'rte') {
-          navigate('/dashboard/rte')
-        } else if (user.role === 'ssd') {
-          navigate('/dashboard/ssd')
-        } else if (user.role === 'pat') {
-          navigate('/dashboard/pat')
-        } else {
-          setError('Invalid admin role.')
-        }
-      } else if (user.accountType === 'user') {
-        if (user.role === 'student') {
-          navigate('/dashboard/student')
-        } else if (user.role === 'parent') {
-          navigate('/dashboard/parent')
-        } else {
-          setError('Invalid user role.')
-        }
+      if (user.mustChangePassword) {
+        navigate('/change-password')
       } else {
-        setError('Invalid account details.')
+        redirectUser(user)
       }
 
     } catch (err) {

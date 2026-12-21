@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from 'react-router-dom'
 
-function ProtectedRoute({ allowedRoles }) {
+function ProtectedRoute({ allowedRoles, allowPasswordChange = false }) {
   const token = localStorage.getItem('token')
   const user = JSON.parse(localStorage.getItem('user') || 'null')
 
@@ -9,11 +9,18 @@ function ProtectedRoute({ allowedRoles }) {
     return <Navigate to="/" replace />
   }
 
-  // Check allowed account type and role
-  const userRole = `${user.accountType}:${user.role}`
+  // Force first-time password change
+  if (user.mustChangePassword && !allowPasswordChange) {
+    return <Navigate to="/change-password" replace />
+  }
 
-  if (!allowedRoles.includes(userRole)) {
-    return <Navigate to="/" replace />
+  // Check allowed account type and role when specified
+  if (allowedRoles) {
+    const userRole = `${user.accountType}:${user.role}`
+
+    if (!allowedRoles.includes(userRole)) {
+      return <Navigate to="/" replace />
+    }
   }
 
   return <Outlet />

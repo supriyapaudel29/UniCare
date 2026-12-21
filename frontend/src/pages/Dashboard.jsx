@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import axios from 'axios'
 import {
   LayoutDashboard,
@@ -8,7 +8,9 @@ import {
   ShieldCheck,
   LogOut,
   Eye,
-  EyeOff
+  EyeOff,
+  Plus,
+  X
 } from 'lucide-react'
 import './SSDDashboard.css'
 
@@ -27,6 +29,12 @@ function Dashboard() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
+  // Dynamic Admin Roles
+  const [adminRoles, setAdminRoles] = useState([])
+  const [showAddRole, setShowAddRole] = useState(false)
+  const [newRoleName, setNewRoleName] = useState('')
+  const [roleLoading, setRoleLoading] = useState(false)
+
   // Super Admin form data
   const [formData, setFormData] = useState({
     fullName: '',
@@ -44,6 +52,43 @@ function Dashboard() {
     role: 'student'
   })
 
+  // Fetch Admin Roles
+  const fetchAdminRoles = async () => {
+    try {
+      const token = localStorage.getItem('token')
+
+      const response = await axios.get(
+        'http://localhost:5000/api/auth/admin-roles',
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      )
+
+      const roles = response.data.roles || []
+      setAdminRoles(roles)
+
+      if (roles.length > 0) {
+        setFormData(prev => ({
+          ...prev,
+          role: prev.role || roles[0].role
+        }))
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        'Unable to load Admin roles.'
+      )
+    }
+  }
+
+  useEffect(() => {
+    if (isSuperAdmin) {
+      fetchAdminRoles()
+    }
+  }, [])
+
   const handleLogout = () => {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
@@ -55,6 +100,7 @@ function Dashboard() {
     setMessage('')
     setError('')
     setShowPassword(false)
+    setShowAddRole(false)
   }
 
   const handleChange = (e) => {
@@ -69,6 +115,53 @@ function Dashboard() {
       ...userFormData,
       [e.target.name]: e.target.value
     })
+  }
+
+  // Create New Admin Role - Super Admin only
+  const handleCreateRole = async (e) => {
+    e.preventDefault()
+
+    if (!newRoleName.trim()) {
+      setError('Please enter a role name.')
+      return
+    }
+
+    setRoleLoading(true)
+    setMessage('')
+    setError('')
+
+    try {
+      const token = localStorage.getItem('token')
+
+      const response = await axios.post(
+        'http://localhost:5000/api/auth/admin-roles',
+        {
+          displayName: newRoleName.trim()
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      )
+
+      setMessage(
+        response.data.message || 'New Admin role created successfully!'
+      )
+
+      setNewRoleName('')
+      setShowAddRole(false)
+
+      await fetchAdminRoles()
+
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        'Unable to create Admin role. Please try again.'
+      )
+    } finally {
+      setRoleLoading(false)
+    }
   }
 
   // Create Admin - Super Admin only
@@ -103,6 +196,7 @@ function Dashboard() {
       })
 
       setShowPassword(false)
+
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -146,6 +240,7 @@ function Dashboard() {
       })
 
       setShowPassword(false)
+
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -344,7 +439,7 @@ function Dashboard() {
               <h2>Create Admin Account</h2>
 
               <p>
-                Create an administrator account for RTE, SSD or PAT.
+                Create an administrator account for RTE, SSD, PAT or other roles.
               </p>
 
               {message && <div className="ssd-success">{message}</div>}
@@ -400,16 +495,88 @@ function Dashboard() {
 
                 <label>Admin Role</label>
 
-                <select
-                  name="role"
-                  value={formData.role}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="rte">RTE Admin</option>
-                  <option value="ssd">SSD Admin</option>
-                  <option value="pat">PAT Admin</option>
-                </select>
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px'
+                }}>
+
+                  <select
+                    name="role"
+                    value={formData.role}
+                    onChange={handleChange}
+                    required
+                    style={{ flex: 1 }}
+                  >
+                    {adminRoles.map((role) => (
+                      <option key={role.role} value={role.role}>
+                        {role.displayName}
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAddRole(!showAddRole)
+                      setNewRoleName('')
+                      setError('')
+                      setMessage('')
+                    }}
+                    title="Add new Admin role"
+                    style={{
+                      width: '42px',
+                      height: '42px',
+                      minWidth: '42px',
+                      border: 'none',
+                      borderRadius: '8px',
+                      backgroundColor: '#74BF44',
+                      color: '#FFFFFF',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    {showAddRole ? <X size={21} /> : <Plus size={21} />}
+                  </button>
+
+                </div>
+
+                {/* Add New Role */}
+                {showAddRole && (
+                  <div style={{
+                    marginTop: '15px',
+                    padding: '18px',
+                    border: '1px solid #E1EBD2',
+                    borderRadius: '10px',
+                    backgroundColor: '#F8FBF5'
+                  }}>
+
+                    <h3 style={{ marginTop: 0 }}>
+                      Add New Admin Role
+                    </h3>
+
+                    <label>Role Name</label>
+
+                    <input
+                      type="text"
+                      placeholder="Enter new role name"
+                      value={newRoleName}
+                      onChange={(e) => setNewRoleName(e.target.value)}
+                      required
+                    />
+
+                    <button
+                      type="button"
+                      onClick={handleCreateRole}
+                      disabled={roleLoading}
+                    >
+                      {roleLoading ? 'Adding Role...' : 'Add Role'}
+                    </button>
+
+                  </div>
+                )}
 
                 <button type="submit" disabled={loading}>
                   {loading ? 'Creating Account...' : 'Create Admin'}
