@@ -4,6 +4,7 @@ import Login from './pages/Login'
 import Home from './pages/Home'
 import Dashboard from './pages/Dashboard'
 import StudentDashboard from './pages/StudentDashboard'
+import ParentDashboard from './pages/ParentDashboard'
 import RTEDashboard from './pages/RTEDashboard'
 import PATDashboard from './pages/PATDashboard'
 
@@ -38,7 +39,7 @@ function App() {
       </Route>
 
       <Route element={<ProtectedRoute allowedRoles={['user:parent']} />}>
-        <Route path="/dashboard/parent" element={<Dashboard />} />
+        <Route path="/dashboard/parent" element={<ParentDashboard />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
