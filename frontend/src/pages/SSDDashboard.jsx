@@ -2,11 +2,14 @@ import {
   LayoutDashboard,
   GraduationCap,
   Users,
-  LogOut
+  LogOut,
+  KeyRound
 } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 
 function SSDDashboard() {
   const user = JSON.parse(localStorage.getItem('user') || '{}')
+  const navigate = useNavigate()
 
   const handleLogout = () => {
     localStorage.removeItem('token')
@@ -29,6 +32,14 @@ function SSDDashboard() {
           <button className="active" type="button">
             <LayoutDashboard size={19} />
             Dashboard
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('/change-password')}
+          >
+            <KeyRound size={19} />
+            Change Password
           </button>
         </nav>
 

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import {
   LayoutDashboard,
@@ -10,12 +11,14 @@ import {
   Eye,
   EyeOff,
   Plus,
-  X
+  X,
+  KeyRound
 } from 'lucide-react'
 import './SSDDashboard.css'
 
 function Dashboard() {
   const user = JSON.parse(localStorage.getItem('user') || '{}')
+  const navigate = useNavigate()
 
   const isSuperAdmin =
     user.accountType === 'superadmin' && user.role === 'superadmin'
@@ -303,6 +306,15 @@ function Dashboard() {
               Create User
             </button>
           )}
+
+          {/* Change Password */}
+          <button
+            type="button"
+            onClick={() => navigate('/change-password')}
+          >
+            <KeyRound size={19} />
+            Change Password
+          </button>
 
         </nav>
 
