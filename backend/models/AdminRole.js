@@ -5,7 +5,6 @@ const adminRoleSchema = new mongoose.Schema(
     role: {
       type: String,
       required: true,
-      unique: true,
       lowercase: true,
       trim: true
     },
@@ -16,12 +15,26 @@ const adminRoleSchema = new mongoose.Schema(
       trim: true
     },
 
+    department: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Department',
+      required: true
+    },
+
     createdBy: {
-      type: String,
-      default: 'superadmin'
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null
     }
   },
   { timestamps: true }
+);
+
+// Same department ma duplicate role huna didaina.
+// Different departments ma same role name allowed huncha.
+adminRoleSchema.index(
+  { department: 1, role: 1 },
+  { unique: true }
 );
 
 module.exports = mongoose.model('AdminRole', adminRoleSchema);

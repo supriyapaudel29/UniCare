@@ -1,22 +1,26 @@
 const User = require('../models/User');
 const AdminRole = require('../models/AdminRole');
+const Department = require('../models/Department');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
-// Generate JWT token
+// GENERATE JWT TOKEN
 const generateToken = (user) => {
   return jwt.sign(
     {
       id: user._id || 'superadmin',
       accountType: user.accountType,
-      role: user.role
+      role: user.role,
+      department: user.department
+        ? user.department.toString()
+        : null
     },
     process.env.JWT_SECRET,
     { expiresIn: '1d' }
   );
 };
 
-// Return safe user details
+// RETURN SAFE USER DETAILS
 const getUserDetails = (user) => ({
   id: user._id,
   fullName: user.fullName,
@@ -25,6 +29,7 @@ const getUserDetails = (user) => ({
   linkedStudent: user.linkedStudent || null,
   accountType: user.accountType,
   role: user.role,
+  department: user.department || null,
   mustChangePassword: user.mustChangePassword || false
 });
 
@@ -41,7 +46,7 @@ const login = async (req, res) => {
 
     const normalizedEmail = email.toLowerCase().trim();
 
-    // Default Super Admin login
+    // DEFAULT SUPER ADMIN LOGIN
     if (
       normalizedEmail === process.env.SUPER_ADMIN_EMAIL?.toLowerCase() &&
       password === process.env.SUPER_ADMIN_PASSWORD
@@ -51,7 +56,8 @@ const login = async (req, res) => {
         fullName: 'Super Admin',
         email: normalizedEmail,
         accountType: 'superadmin',
-        role: 'superadmin'
+        role: 'superadmin',
+        department: null
       };
 
       return res.status(200).json({
@@ -94,12 +100,16 @@ const login = async (req, res) => {
   }
 };
 
-// CREATE NEW ADMIN ROLE
+// DEPARTMENT ADMIN CREATES A ROLE WITHIN THEIR DEPARTMENT
 const createAdminRole = async (req, res) => {
   try {
-    if (req.user?.accountType !== 'superadmin') {
+    if (
+      req.user?.accountType !== 'admin' ||
+      req.user?.role !== 'department_admin' ||
+      !req.user?.department
+    ) {
       return res.status(403).json({
-        message: 'Only Super Admin can create new roles.'
+        message: 'Only Department Admin can create department roles.'
       });
     }
 
@@ -126,6 +136,7 @@ const createAdminRole = async (req, res) => {
 
     const reservedRoles = [
       'superadmin',
+      'department_admin',
       'rte',
       'ssd',
       'pat',
@@ -135,70 +146,78 @@ const createAdminRole = async (req, res) => {
 
     if (reservedRoles.includes(normalizedRole)) {
       return res.status(409).json({
-        message: 'This role already exists.'
+        message: 'This role name is reserved.'
       });
     }
 
     const existingRole = await AdminRole.findOne({
+      department: req.user.department,
       role: normalizedRole
     });
 
     if (existingRole) {
       return res.status(409).json({
-        message: 'This role already exists.'
+        message: 'This role already exists in your department.'
       });
     }
 
     const newRole = new AdminRole({
       role: normalizedRole,
       displayName: cleanDisplayName,
-      createdBy: null
+      department: req.user.department,
+      createdBy: req.user.id
     });
 
     await newRole.save();
 
     return res.status(201).json({
-      message: 'New Admin role created successfully!',
+      message: 'Department role created successfully!',
       role: newRole
     });
 
   } catch (error) {
-    console.error('Create Admin Role error:', error);
+    console.error('Create Department Role error:', error);
+
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: 'This role already exists in your department.'
+      });
+    }
 
     return res.status(500).json({
-      message: 'Server error while creating Admin role.'
+      message: 'Server error while creating department role.'
     });
   }
 };
 
-// GET ALL ADMIN ROLES
+// GET ROLES FOR THE LOGGED-IN DEPARTMENT ADMIN
 const getAdminRoles = async (req, res) => {
   try {
-    if (req.user?.accountType !== 'superadmin') {
+    if (
+      req.user?.accountType !== 'admin' ||
+      req.user?.role !== 'department_admin' ||
+      !req.user?.department
+    ) {
       return res.status(403).json({
-        message: 'Only Super Admin can view Admin roles.'
+        message: 'Only Department Admin can view department roles.'
       });
     }
 
-    const builtInRoles = [
-      { role: 'rte', displayName: 'RTE' },
-      { role: 'ssd', displayName: 'SSD' },
-      { role: 'pat', displayName: 'PAT' }
-    ];
-
-    const customRoles = await AdminRole.find()
-      .select('role displayName')
+    const roles = await AdminRole.find({
+      department: req.user.department
+    })
+      .select('role displayName department')
       .sort({ createdAt: 1 });
 
     return res.status(200).json({
-      roles: [...builtInRoles, ...customRoles]
+      roles
     });
 
   } catch (error) {
-    console.error('Get Admin Roles error:', error);
+    console.error('Get Department Roles error:', error);
 
     return res.status(500).json({
-      message: 'Server error while fetching Admin roles.'
+      message: 'Server error while fetching department roles.'
     });
   }
 };
@@ -212,7 +231,13 @@ const createAdmin = async (req, res) => {
       });
     }
 
-    const { fullName, email, password, role } = req.body;
+    const {
+      fullName,
+      email,
+      password,
+      role,
+      departmentId
+    } = req.body;
 
     if (!fullName || !email || !password || !role) {
       return res.status(400).json({
@@ -230,16 +255,27 @@ const createAdmin = async (req, res) => {
 
     const builtInRoles = ['rte', 'ssd', 'pat'];
 
-    if (!builtInRoles.includes(normalizedRole)) {
-      const customRole = await AdminRole.findOne({
-        role: normalizedRole
-      });
+    let assignedDepartment = null;
 
-      if (!customRole) {
+    // DEPARTMENT ADMIN ACCOUNT
+    if (normalizedRole === 'department_admin') {
+      if (!departmentId) {
         return res.status(400).json({
-          message: 'Invalid Admin role.'
+          message: 'Please select a department.'
         });
       }
+
+      assignedDepartment = await Department.findById(departmentId);
+
+      if (!assignedDepartment) {
+        return res.status(404).json({
+          message: 'Selected department was not found.'
+        });
+      }
+    } else if (!builtInRoles.includes(normalizedRole)) {
+      return res.status(400).json({
+        message: 'Invalid Admin role.'
+      });
     }
 
     const normalizedEmail = email.toLowerCase().trim();
@@ -263,6 +299,9 @@ const createAdmin = async (req, res) => {
       mustChangePassword: true,
       accountType: 'admin',
       role: normalizedRole,
+      department: assignedDepartment
+        ? assignedDepartment._id
+        : null,
       createdBy: null
     });
 
@@ -412,7 +451,6 @@ const changePassword = async (req, res) => {
       });
     }
 
-    // Environment-based Super Admin has no database password field
     if (req.user?.accountType === 'superadmin') {
       return res.status(400).json({
         message: 'Super Admin password is managed through environment settings.'

@@ -10,8 +10,8 @@ import {
   LogOut,
   Eye,
   EyeOff,
-  Plus,
-  X,
+  Building2,
+  ChevronDown,
   KeyRound
 } from 'lucide-react'
 import './SSDDashboard.css'
@@ -32,21 +32,26 @@ function Dashboard() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
-  // Dynamic Admin Roles
-  const [adminRoles, setAdminRoles] = useState([])
-  const [showAddRole, setShowAddRole] = useState(false)
-  const [newRoleName, setNewRoleName] = useState('')
-  const [roleLoading, setRoleLoading] = useState(false)
+  // Department list
+  const [departments, setDepartments] = useState([])
 
-  // Super Admin form data
+  // Department form
+  const [departmentName, setDepartmentName] = useState('')
+  const [departmentLoading, setDepartmentLoading] = useState(false)
+
+  // Profile dropdown
+  const [showProfileMenu, setShowProfileMenu] = useState(false)
+
+  // Super Admin form
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     password: '',
-    role: 'ssd'
+    role: 'ssd',
+    departmentId: ''
   })
 
-  // SSD Admin form data
+  // SSD Admin form
   const [userFormData, setUserFormData] = useState({
     fullName: '',
     email: '',
@@ -55,13 +60,13 @@ function Dashboard() {
     role: 'student'
   })
 
-  // Fetch Admin Roles
-  const fetchAdminRoles = async () => {
+  // Fetch departments
+  const fetchDepartments = async () => {
     try {
       const token = localStorage.getItem('token')
 
       const response = await axios.get(
-        'http://localhost:5000/api/auth/admin-roles',
+        'http://localhost:5000/api/auth/departments',
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -69,50 +74,52 @@ function Dashboard() {
         }
       )
 
-      const roles = response.data.roles || []
-      setAdminRoles(roles)
+      setDepartments(response.data.departments || [])
 
-      if (roles.length > 0) {
-        setFormData(prev => ({
-          ...prev,
-          role: prev.role || roles[0].role
-        }))
-      }
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        'Unable to load Admin roles.'
+        'Unable to load departments.'
       )
     }
   }
 
   useEffect(() => {
     if (isSuperAdmin) {
-      fetchAdminRoles()
+      fetchDepartments()
     }
   }, [])
 
+  // Logout
   const handleLogout = () => {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     window.location.href = '/'
   }
 
+  // Open sidebar page
   const openPage = (page) => {
     setActivePage(page)
     setMessage('')
     setError('')
     setShowPassword(false)
-    setShowAddRole(false)
+    setShowProfileMenu(false)
   }
 
+  // Super Admin form change
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    })
+    const { name, value } = e.target
+
+    setFormData(prev => ({
+      ...prev,
+      [name]: value,
+      ...(name === 'role' && value !== 'department_admin'
+        ? { departmentId: '' }
+        : {})
+    }))
   }
 
+  // SSD form change
   const handleUserChange = (e) => {
     setUserFormData({
       ...userFormData,
@@ -120,16 +127,11 @@ function Dashboard() {
     })
   }
 
-  // Create New Admin Role - Super Admin only
-  const handleCreateRole = async (e) => {
+  // CREATE DEPARTMENT
+  const handleCreateDepartment = async (e) => {
     e.preventDefault()
 
-    if (!newRoleName.trim()) {
-      setError('Please enter a role name.')
-      return
-    }
-
-    setRoleLoading(true)
+    setDepartmentLoading(true)
     setMessage('')
     setError('')
 
@@ -137,9 +139,9 @@ function Dashboard() {
       const token = localStorage.getItem('token')
 
       const response = await axios.post(
-        'http://localhost:5000/api/auth/admin-roles',
+        'http://localhost:5000/api/auth/departments',
         {
-          displayName: newRoleName.trim()
+          name: departmentName.trim()
         },
         {
           headers: {
@@ -149,27 +151,27 @@ function Dashboard() {
       )
 
       setMessage(
-        response.data.message || 'New Admin role created successfully!'
+        response.data.message || 'Department created successfully!'
       )
 
-      setNewRoleName('')
-      setShowAddRole(false)
+      setDepartmentName('')
 
-      await fetchAdminRoles()
+      await fetchDepartments()
 
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        'Unable to create Admin role. Please try again.'
+        'Unable to create department.'
       )
     } finally {
-      setRoleLoading(false)
+      setDepartmentLoading(false)
     }
   }
 
-  // Create Admin - Super Admin only
+  // CREATE ADMIN ACCOUNT
   const handleSubmit = async (e) => {
     e.preventDefault()
+
     setLoading(true)
     setMessage('')
     setError('')
@@ -179,7 +181,16 @@ function Dashboard() {
 
       const response = await axios.post(
         'http://localhost:5000/api/auth/admins',
-        formData,
+        {
+          fullName: formData.fullName,
+          email: formData.email,
+          password: formData.password,
+          role: formData.role,
+          departmentId:
+            formData.role === 'department_admin'
+              ? formData.departmentId
+              : undefined
+        },
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -195,7 +206,8 @@ function Dashboard() {
         fullName: '',
         email: '',
         password: '',
-        role: 'ssd'
+        role: 'ssd',
+        departmentId: ''
       })
 
       setShowPassword(false)
@@ -210,9 +222,10 @@ function Dashboard() {
     }
   }
 
-  // Create Student or Parent - SSD Admin only
+  // CREATE STUDENT OR PARENT
   const handleCreateUser = async (e) => {
     e.preventDefault()
+
     setLoading(true)
     setMessage('')
     setError('')
@@ -259,6 +272,7 @@ function Dashboard() {
     rte: 'RTE Administrator',
     ssd: 'SSD Administrator',
     pat: 'PAT Administrator',
+    department_admin: 'Department Administrator',
     student: 'Student',
     parent: 'Parent'
   }
@@ -266,11 +280,12 @@ function Dashboard() {
   return (
     <div className="ssd-layout">
 
-      {/* Sidebar */}
+      {/* SIDEBAR */}
       <aside className="ssd-sidebar">
 
         <div className="ssd-brand">
           <GraduationCap size={30} />
+
           <div>
             <h2>UniCare</h2>
             <span>STUDENT SERVICE PLATFORM</span>
@@ -288,13 +303,23 @@ function Dashboard() {
           </button>
 
           {isSuperAdmin && (
-            <button
-              className={activePage === 'create-admin' ? 'active' : ''}
-              onClick={() => openPage('create-admin')}
-            >
-              <UserPlus size={19} />
-              Create Admin
-            </button>
+            <>
+              <button
+                className={activePage === 'create-department' ? 'active' : ''}
+                onClick={() => openPage('create-department')}
+              >
+                <Building2 size={19} />
+                Create Department
+              </button>
+
+              <button
+                className={activePage === 'create-admin' ? 'active' : ''}
+                onClick={() => openPage('create-admin')}
+              >
+                <UserPlus size={19} />
+                Create Admin
+              </button>
+            </>
           )}
 
           {isSSDAdmin && (
@@ -307,15 +332,6 @@ function Dashboard() {
             </button>
           )}
 
-          {/* Change Password */}
-          <button
-            type="button"
-            onClick={() => navigate('/change-password')}
-          >
-            <KeyRound size={19} />
-            Change Password
-          </button>
-
         </nav>
 
         <button className="ssd-logout" onClick={handleLogout}>
@@ -325,33 +341,117 @@ function Dashboard() {
 
       </aside>
 
-      {/* Main Content */}
+      {/* MAIN CONTENT */}
       <main className="ssd-main">
 
+        {/* HEADER */}
         <header className="ssd-header">
 
           <div>
             <h2>
               {activePage === 'dashboard'
                 ? 'Dashboard'
-                : activePage === 'create-admin'
-                  ? 'Create Admin Account'
-                  : 'Create User Account'}
+                : activePage === 'create-department'
+                  ? 'Create Department'
+                  : activePage === 'create-admin'
+                    ? 'Create Admin Account'
+                    : 'Create User Account'}
             </h2>
 
             <p>Your Campus, Your Support, One Platform.</p>
           </div>
 
-          <div className="ssd-profile">
+          {/* PROFILE DROPDOWN */}
+          <div style={{ position: 'relative' }}>
 
-            <div className="ssd-avatar">
-              {user.fullName?.charAt(0)?.toUpperCase() || 'U'}
-            </div>
+            <button
+              type="button"
+              onClick={() => setShowProfileMenu(!showProfileMenu)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                border: 'none',
+                background: 'transparent',
+                cursor: 'pointer',
+                textAlign: 'left'
+              }}
+            >
 
-            <div>
-              <strong>{user.fullName || 'UniCare User'}</strong>
-              <span>{roleName[user.role] || user.role}</span>
-            </div>
+              <div className="ssd-profile">
+
+                <div className="ssd-avatar">
+                  {user.fullName?.charAt(0)?.toUpperCase() || 'U'}
+                </div>
+
+                <div>
+                  <strong>{user.fullName || 'UniCare User'}</strong>
+                  <span>{roleName[user.role] || user.role}</span>
+                </div>
+
+              </div>
+
+              <ChevronDown size={18} />
+
+            </button>
+
+            {showProfileMenu && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 10px)',
+                  right: 0,
+                  width: '210px',
+                  background: '#FFFFFF',
+                  border: '1px solid #E1EBD2',
+                  borderRadius: '10px',
+                  padding: '8px',
+                  boxShadow: '0 5px 20px rgba(0,0,0,0.12)',
+                  zIndex: 100
+                }}
+              >
+
+                <button
+                  type="button"
+                  onClick={() => navigate('/change-password')}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    width: '100%',
+                    padding: '12px',
+                    border: 'none',
+                    background: 'transparent',
+                    cursor: 'pointer',
+                    textAlign: 'left'
+                  }}
+                >
+                  <KeyRound size={18} />
+                  Change Password
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    width: '100%',
+                    padding: '12px',
+                    border: 'none',
+                    background: 'transparent',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    color: '#D32F2F'
+                  }}
+                >
+                  <LogOut size={18} />
+                  Logout
+                </button>
+
+              </div>
+            )}
 
           </div>
 
@@ -359,7 +459,7 @@ function Dashboard() {
 
         <section className="ssd-content">
 
-          {/* Dashboard Home */}
+          {/* DASHBOARD HOME */}
           {activePage === 'dashboard' && (
             <>
               <div className="ssd-welcome">
@@ -407,14 +507,14 @@ function Dashboard() {
                     <h3>Administration</h3>
 
                     <p>
-                      Create administrator accounts for different departments.
+                      Create departments and administrator accounts.
                     </p>
 
                     <button
                       className="super-admin-action"
-                      onClick={() => openPage('create-admin')}
+                      onClick={() => openPage('create-department')}
                     >
-                      Create Admin
+                      Create Department
                     </button>
                   </div>
                 )}
@@ -444,14 +544,68 @@ function Dashboard() {
             </>
           )}
 
-          {/* Create Admin - Super Admin */}
+          {/* CREATE DEPARTMENT */}
+          {activePage === 'create-department' && isSuperAdmin && (
+            <div className="ssd-form-card">
+
+              <h2>Create Department</h2>
+
+              <p>
+                Create a new department for UniCare.
+              </p>
+
+              {message && <div className="ssd-success">{message}</div>}
+              {error && <div className="ssd-error">{error}</div>}
+
+              <form onSubmit={handleCreateDepartment}>
+
+                <label>Department Name</label>
+
+                <input
+                  type="text"
+                  placeholder="Enter department name"
+                  value={departmentName}
+                  onChange={(e) => setDepartmentName(e.target.value)}
+                  required
+                />
+
+                <button type="submit" disabled={departmentLoading}>
+                  {departmentLoading
+                    ? 'Creating Department...'
+                    : 'Create Department'}
+                </button>
+
+              </form>
+
+              <div style={{ marginTop: '25px' }}>
+
+                <h3>Existing Departments</h3>
+
+                {departments.length === 0 ? (
+                  <p>No departments created yet.</p>
+                ) : (
+                  <ul style={{ paddingLeft: '20px' }}>
+                    {departments.map((department) => (
+                      <li key={department._id} style={{ marginBottom: '8px' }}>
+                        {department.name}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+              </div>
+
+            </div>
+          )}
+
+          {/* CREATE ADMIN */}
           {activePage === 'create-admin' && isSuperAdmin && (
             <div className="ssd-form-card">
 
               <h2>Create Admin Account</h2>
 
               <p>
-                Create an administrator account for RTE, SSD, PAT or other roles.
+                Create an administrator account for RTE, SSD, PAT or a department.
               </p>
 
               {message && <div className="ssd-success">{message}</div>}
@@ -505,100 +659,67 @@ function Dashboard() {
 
                 </div>
 
-                <label>Admin Role</label>
+                <label>Admin Type</label>
 
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '10px'
-                }}>
+                <select
+                  name="role"
+                  value={formData.role}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="rte">RTE Admin</option>
+                  <option value="ssd">SSD Admin</option>
+                  <option value="pat">PAT Admin</option>
+                  <option value="department_admin">Department Admin</option>
+                </select>
 
-                  <select
-                    name="role"
-                    value={formData.role}
-                    onChange={handleChange}
-                    required
-                    style={{ flex: 1 }}
-                  >
-                    {adminRoles.map((role) => (
-                      <option key={role.role} value={role.role}>
-                        {role.displayName}
-                      </option>
-                    ))}
-                  </select>
+                {formData.role === 'department_admin' && (
+                  <>
+                    <label>Select Department</label>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowAddRole(!showAddRole)
-                      setNewRoleName('')
-                      setError('')
-                      setMessage('')
-                    }}
-                    title="Add new Admin role"
-                    style={{
-                      width: '42px',
-                      height: '42px',
-                      minWidth: '42px',
-                      border: 'none',
-                      borderRadius: '8px',
-                      backgroundColor: '#74BF44',
-                      color: '#FFFFFF',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center'
-                    }}
-                  >
-                    {showAddRole ? <X size={21} /> : <Plus size={21} />}
-                  </button>
-
-                </div>
-
-                {/* Add New Role */}
-                {showAddRole && (
-                  <div style={{
-                    marginTop: '15px',
-                    padding: '18px',
-                    border: '1px solid #E1EBD2',
-                    borderRadius: '10px',
-                    backgroundColor: '#F8FBF5'
-                  }}>
-
-                    <h3 style={{ marginTop: 0 }}>
-                      Add New Admin Role
-                    </h3>
-
-                    <label>Role Name</label>
-
-                    <input
-                      type="text"
-                      placeholder="Enter new role name"
-                      value={newRoleName}
-                      onChange={(e) => setNewRoleName(e.target.value)}
+                    <select
+                      name="departmentId"
+                      value={formData.departmentId}
+                      onChange={handleChange}
                       required
-                    />
-
-                    <button
-                      type="button"
-                      onClick={handleCreateRole}
-                      disabled={roleLoading}
                     >
-                      {roleLoading ? 'Adding Role...' : 'Add Role'}
-                    </button>
+                      <option value="">Select a department</option>
 
-                  </div>
+                      {departments.map((department) => (
+                        <option
+                          key={department._id}
+                          value={department._id}
+                        >
+                          {department.name}
+                        </option>
+                      ))}
+                    </select>
+
+                    {departments.length === 0 && (
+                      <p style={{ color: '#D32F2F' }}>
+                        Please create a department first.
+                      </p>
+                    )}
+                  </>
                 )}
 
-                <button type="submit" disabled={loading}>
+                <button
+                  type="submit"
+                  disabled={
+                    loading ||
+                    (formData.role === 'department_admin' &&
+                      !formData.departmentId)
+                  }
+                >
                   {loading ? 'Creating Account...' : 'Create Admin'}
                 </button>
 
               </form>
+
             </div>
           )}
 
-          {/* Create Student / Parent - SSD Admin */}
+          {/* CREATE STUDENT / PARENT - SSD ADMIN */}
           {activePage === 'create-user' && isSSDAdmin && (
             <div className="ssd-form-card">
 

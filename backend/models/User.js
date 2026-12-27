@@ -52,6 +52,13 @@ const userSchema = new mongoose.Schema(
       lowercase: true
     },
 
+    // Department assigned to Department Admin
+    department: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Department',
+      default: null
+    },
+
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

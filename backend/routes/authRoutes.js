@@ -10,6 +10,11 @@ const {
   changePassword
 } = require('../controllers/authController');
 
+const {
+  createDepartment,
+  getDepartments
+} = require('../controllers/departmentController');
+
 const { protect } = require('../middleware/authMiddleware');
 
 // Public route: Login
@@ -21,6 +26,10 @@ router.put('/change-password', protect, changePassword);
 // Protected routes: Account Creation
 router.post('/admins', protect, createAdmin);
 router.post('/users', protect, createUser);
+
+// Department routes
+router.post('/departments', protect, createDepartment);
+router.get('/departments', protect, getDepartments);
 
 // Dynamic Admin Role routes
 router.post('/admin-roles', protect, createAdminRole);
