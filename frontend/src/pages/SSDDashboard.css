@@ -398,6 +398,9 @@
 /* CREATE ROLE CARD */
 
 .create-role-card {
+  width: 100%;
+  max-width: 650px;
+  box-sizing: border-box;
   background: #ffffff;
   border: 1px solid #e5e9e2;
   border-radius: 12px;

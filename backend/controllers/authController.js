@@ -116,19 +116,26 @@ const createAdminRole = async (req, res) => {
       });
     }
 
-    const { displayName, email, password } = req.body;
+    const { roleName, fullName, email, password } = req.body;
 
-    if (!displayName || !email || !password) {
+    if (!roleName || !fullName || !email || !password) {
       return res.status(400).json({
         message: 'Please fill in all required fields.'
       });
     }
 
-    const cleanDisplayName = displayName.trim();
+    const cleanRoleName = roleName.trim();
+    const cleanFullName = fullName.trim();
 
-    if (cleanDisplayName.length < 2) {
+    if (cleanRoleName.length < 2) {
       return res.status(400).json({
         message: 'Role name must be at least 2 characters long.'
+      });
+    }
+
+    if (cleanFullName.length < 2) {
+      return res.status(400).json({
+        message: 'Full name must be at least 2 characters long.'
       });
     }
 
@@ -138,7 +145,8 @@ const createAdminRole = async (req, res) => {
       });
     }
 
-    const normalizedRole = cleanDisplayName
+    // Convert role name into a URL/database-friendly role value
+    const normalizedRole = cleanRoleName
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '_')
       .replace(/^_+|_+$/g, '');
@@ -190,9 +198,10 @@ const createAdminRole = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    // Save the role information
     const newRole = new AdminRole({
       role: normalizedRole,
-      displayName: cleanDisplayName,
+      displayName: cleanRoleName,
       department: req.user.department,
       createdBy: req.user.id
     });
@@ -200,8 +209,9 @@ const createAdminRole = async (req, res) => {
     await newRole.save();
 
     try {
+      // Create the Admin account using the separate full name
       const newAdmin = new User({
-        fullName: cleanDisplayName,
+        fullName: cleanFullName,
         email: normalizedEmail,
         password: hashedPassword,
         mustChangePassword: true,

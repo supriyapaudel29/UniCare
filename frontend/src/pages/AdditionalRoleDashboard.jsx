@@ -12,7 +12,8 @@ import {
   KeyRound,
   Mail,
   Lock,
-  BriefcaseBusiness
+  BriefcaseBusiness,
+  User
 } from 'lucide-react'
 import './SSDDashboard.css'
 
@@ -35,12 +36,11 @@ function AdditionalRoleDashboard() {
   const [showProfileMenu, setShowProfileMenu] = useState(false)
 
   const [roleName, setRoleName] = useState('')
+  const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
-  const [roles, setRoles] = useState([])
   const [loading, setLoading] = useState(false)
-  const [fetchingRoles, setFetchingRoles] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
@@ -61,34 +61,8 @@ function AdditionalRoleDashboard() {
     window.location.href = '/'
   }
 
-  const fetchRoles = async () => {
-    if (!isDepartmentAdmin) return
-
-    try {
-      setFetchingRoles(true)
-
-      const response = await axios.get(
-        'http://localhost:5000/api/auth/admin-roles',
-        {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`
-          }
-        }
-      )
-
-      setRoles(response.data.roles || [])
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        'Unable to fetch department roles.'
-      )
-    } finally {
-      setFetchingRoles(false)
-    }
-  }
-
   useEffect(() => {
-    fetchRoles()
+    // No role list is needed on this page anymore.
   }, [])
 
   const handleCreateRole = async (e) => {
@@ -97,7 +71,12 @@ function AdditionalRoleDashboard() {
     setMessage('')
     setError('')
 
-    if (!roleName.trim() || !email.trim() || !password) {
+    if (
+      !roleName.trim() ||
+      !fullName.trim() ||
+      !email.trim() ||
+      !password
+    ) {
       setError('Please fill in all fields.')
       return
     }
@@ -113,7 +92,8 @@ function AdditionalRoleDashboard() {
       const response = await axios.post(
         'http://localhost:5000/api/auth/admin-roles',
         {
-          displayName: roleName.trim(),
+          roleName: roleName.trim(),
+          fullName: fullName.trim(),
           email: email.trim(),
           password
         },
@@ -127,10 +107,9 @@ function AdditionalRoleDashboard() {
       setMessage(response.data.message)
 
       setRoleName('')
+      setFullName('')
       setEmail('')
       setPassword('')
-
-      await fetchRoles()
 
     } catch (err) {
       setError(
@@ -339,18 +318,22 @@ function AdditionalRoleDashboard() {
                 </div>
               </div>
 
-              {/* Create Role Form */}
               <div className="create-role-card">
 
                 <div className="create-role-card-heading">
                   <h2>Role Information</h2>
-                  <p>Enter the details below to create a new department role.</p>
+                  <p>
+                    Enter the role and administrator details below.
+                  </p>
                 </div>
 
-                <form onSubmit={handleCreateRole} className="create-role-form">
+                <form
+                  onSubmit={handleCreateRole}
+                  className="create-role-form"
+                >
 
                   <div className="create-role-field">
-                    <label>Role Name</label>
+                    <label>Role</label>
 
                     <div className="create-role-input-wrapper">
                       <BriefcaseBusiness size={19} />
@@ -360,6 +343,23 @@ function AdditionalRoleDashboard() {
                         placeholder="e.g. IT Administration"
                         value={roleName}
                         onChange={(e) => setRoleName(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="create-role-field">
+                    <label>Name</label>
+
+                    <div className="create-role-input-wrapper">
+                      <User size={19} />
+
+                      <input
+                        type="text"
+                        placeholder="Enter admin full name"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        required
                       />
                     </div>
                   </div>
@@ -375,6 +375,7 @@ function AdditionalRoleDashboard() {
                         placeholder="Enter email address"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
+                        required
                       />
                     </div>
                   </div>
@@ -390,6 +391,8 @@ function AdditionalRoleDashboard() {
                         placeholder="Minimum 8 characters"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
+                        required
+                        minLength={8}
                       />
                     </div>
                   </div>
@@ -416,52 +419,6 @@ function AdditionalRoleDashboard() {
                   </button>
 
                 </form>
-
-              </div>
-
-              {/* Existing Roles */}
-              <div className="department-roles-card">
-
-                <div className="department-roles-heading">
-                  <div>
-                    <h2>Existing Department Roles</h2>
-                    <p>Roles currently available in your department.</p>
-                  </div>
-
-                  <span className="department-roles-count">
-                    {roles.length} Roles
-                  </span>
-                </div>
-
-                {fetchingRoles ? (
-                  <p className="department-roles-empty">
-                    Loading roles...
-                  </p>
-                ) : roles.length === 0 ? (
-                  <p className="department-roles-empty">
-                    No custom roles created yet.
-                  </p>
-                ) : (
-                  <div className="department-roles-list">
-
-                    {roles.map((role) => (
-                      <div
-                        key={role._id}
-                        className="department-role-item"
-                      >
-                        <div className="department-role-icon">
-                          <ShieldCheck size={20} />
-                        </div>
-
-                        <div className="department-role-info">
-                          <strong>{role.displayName}</strong>
-                          <span>{formatRole(role.role)}</span>
-                        </div>
-                      </div>
-                    ))}
-
-                  </div>
-                )}
 
               </div>
 
