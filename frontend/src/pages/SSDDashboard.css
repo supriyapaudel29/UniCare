@@ -1,3 +1,7 @@
+/* ================================
+   GENERAL DASHBOARD LAYOUT
+================================ */
+
 .ssd-layout {
   display: flex;
   min-height: 100vh;
@@ -79,6 +83,10 @@
   background: #fff0ee;
 }
 
+/* ================================
+   MAIN CONTENT AND HEADER
+================================ */
+
 .ssd-main {
   flex: 1;
   min-width: 0;
@@ -106,6 +114,10 @@
   color: #777;
 }
 
+/* ================================
+   PROFILE
+================================ */
+
 .ssd-profile {
   display: flex;
   align-items: center;
@@ -123,6 +135,7 @@
   justify-content: center;
   font-weight: bold;
   font-size: 18px;
+  flex-shrink: 0;
 }
 
 .ssd-profile strong,
@@ -139,6 +152,47 @@
   color: #777;
   margin-top: 4px;
 }
+
+.department-profile-wrapper {
+  position: relative;
+}
+
+.department-profile-menu {
+  position: absolute;
+  right: 0;
+  top: 55px;
+  min-width: 190px;
+  padding: 7px;
+  background: #ffffff;
+  border: 1px solid #e5e9e2;
+  border-radius: 9px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+  z-index: 100;
+}
+
+.department-profile-menu button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #3f5a56;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.department-profile-menu button:hover {
+  background: #e1ebd2;
+}
+
+/* ================================
+   DASHBOARD CONTENT
+================================ */
 
 .ssd-content {
   padding: 35px;
@@ -159,7 +213,7 @@
 
 .ssd-welcome p {
   color: #606163;
-  margin: 0;
+  margin: 0 0 7px;
 }
 
 .ssd-cards {
@@ -205,7 +259,12 @@
   margin: 0;
   color: #777;
   font-size: 14px;
+  line-height: 1.6;
 }
+
+/* ================================
+   EXISTING SSD FORM
+================================ */
 
 .ssd-form-card {
   max-width: 650px;
@@ -294,6 +353,350 @@
   color: #b42318;
 }
 
+/* ================================
+   CREATE ROLES PAGE
+================================ */
+
+.create-roles-page {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.create-roles-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.create-roles-heading-icon {
+  width: 55px;
+  height: 55px;
+  border-radius: 12px;
+  background: #e1ebd2;
+  color: #3f5a56;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.create-roles-heading h1 {
+  margin: 0 0 7px;
+  color: #3f5a56;
+  font-size: 25px;
+}
+
+.create-roles-heading p {
+  margin: 0;
+  color: #777;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* CREATE ROLE CARD */
+
+.create-role-card {
+  background: #ffffff;
+  border: 1px solid #e5e9e2;
+  border-radius: 12px;
+  padding: 30px;
+  margin-bottom: 25px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.025);
+}
+
+.create-role-card-heading {
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid #edf0ea;
+}
+
+.create-role-card-heading h2 {
+  margin: 0 0 7px;
+  font-size: 19px;
+  color: #3f5a56;
+}
+
+.create-role-card-heading p {
+  margin: 0;
+  font-size: 13px;
+  color: #777;
+  line-height: 1.5;
+}
+
+.create-role-form {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+
+.create-role-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.create-role-field label {
+  color: #3f5a56;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.create-role-input-wrapper {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.create-role-input-wrapper svg {
+  position: absolute;
+  left: 14px;
+  color: #89948a;
+  pointer-events: none;
+}
+
+.create-role-input-wrapper input {
+  width: 100%;
+  height: 47px;
+  box-sizing: border-box;
+  padding: 12px 14px 12px 44px;
+  border: 1px solid #d9ded5;
+  border-radius: 7px;
+  outline: none;
+  background: #ffffff;
+  color: #181818;
+  font-size: 14px;
+  transition: 0.2s;
+}
+
+.create-role-input-wrapper input::placeholder {
+  color: #a3aaa0;
+}
+
+.create-role-input-wrapper input:focus {
+  border-color: #74bf44;
+  box-shadow: 0 0 0 3px rgba(116, 191, 68, 0.12);
+}
+
+/* FORM MESSAGE */
+
+.create-role-message {
+  padding: 13px 15px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.create-role-message.success {
+  background: #e8f5e1;
+  color: #347a24;
+  border: 1px solid #d1e9c5;
+}
+
+.create-role-message.error {
+  background: #fdebea;
+  color: #b42318;
+  border: 1px solid #f5d1cf;
+}
+
+/* CREATE BUTTON */
+
+.create-role-submit {
+  min-height: 47px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 5px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 7px;
+  background: #74bf44;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.create-role-submit:hover {
+  background: #5da832;
+  transform: translateY(-1px);
+}
+
+.create-role-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ================================
+   EXISTING DEPARTMENT ROLES
+================================ */
+
+.department-roles-card {
+  background: #ffffff;
+  border: 1px solid #e5e9e2;
+  border-radius: 12px;
+  padding: 25px 30px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.025);
+}
+
+.department-roles-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #edf0ea;
+}
+
+.department-roles-heading h2 {
+  margin: 0 0 6px;
+  color: #3f5a56;
+  font-size: 18px;
+}
+
+.department-roles-heading p {
+  margin: 0;
+  color: #777;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.department-roles-count {
+  background: #e1ebd2;
+  color: #3f5a56;
+  border-radius: 20px;
+  padding: 7px 13px;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.department-roles-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.department-role-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 5px;
+  border-bottom: 1px solid #edf0ea;
+}
+
+.department-role-item:last-child {
+  border-bottom: none;
+  padding-bottom: 5px;
+}
+
+.department-role-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  background: #e1ebd2;
+  color: #3f5a56;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.department-role-info strong {
+  display: block;
+  color: #3f5a56;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.department-role-info span {
+  display: block;
+  color: #888;
+  font-size: 12px;
+}
+
+.department-roles-empty {
+  color: #888;
+  font-size: 14px;
+  padding: 15px 0 5px;
+}
+
+/* ================================
+   PASSWORD INPUT AND DROPDOWN
+================================ */
+
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  height: 43px;
+  box-sizing: border-box;
+  padding: 12px 40px 12px 13px;
+}
+
+.ssd-form-card .password-input-wrapper .password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #888888;
+  font-size: initial;
+  font-weight: normal;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+}
+
+.ssd-form-card .password-input-wrapper .password-toggle:hover {
+  background: transparent;
+  color: #606163;
+}
+
+.password-toggle svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.7;
+}
+
+.ssd-form-card select {
+  width: 100%;
+  height: 43px;
+  box-sizing: border-box;
+  padding: 12px 13px;
+  border: 1px solid #d9ded5;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #181818;
+  font-size: 14px;
+  outline: none;
+}
+
+.ssd-form-card select:focus {
+  border-color: #74bf44;
+  box-shadow: 0 0 0 2px rgba(116, 191, 68, 0.12);
+}
+
+/* ================================
+   MOBILE RESPONSIVE
+================================ */
+
 .ssd-overlay {
   display: none;
 }
@@ -336,6 +739,11 @@
     margin-left: auto;
   }
 
+  .ssd-profile span {
+    max-width: 125px;
+    line-height: 1.4;
+  }
+
   .ssd-content {
     padding: 20px 15px;
   }
@@ -356,6 +764,22 @@
     padding: 20px;
   }
 
+  .create-role-card {
+    padding: 22px 18px;
+  }
+
+  .department-roles-card {
+    padding: 20px 18px;
+  }
+
+  .create-roles-heading h1 {
+    font-size: 21px;
+  }
+
+  .department-roles-heading {
+    align-items: flex-start;
+  }
+
   .ssd-overlay {
     display: block;
     position: fixed;
@@ -365,76 +789,39 @@
   }
 }
 
+@media (max-width: 480px) {
+  .ssd-header h2 {
+    font-size: 17px;
+  }
 
+  .ssd-profile {
+    gap: 7px;
+  }
 
-.password-input-wrapper {
-  position: relative;
-  width: 100%;
-}
+  .ssd-profile strong {
+    font-size: 11px;
+  }
 
-/* Password input */
-.password-input-wrapper {
-  position: relative;
-  width: 100%;
-}
+  .ssd-profile span {
+    font-size: 10px;
+  }
 
-.password-input-wrapper input {
-  width: 100%;
-  height: 43px;
-  box-sizing: border-box;
-  padding: 12px 40px 12px 13px;
-}
+  .ssd-avatar {
+    width: 35px;
+    height: 35px;
+  }
 
-/* Password eye button */
-.ssd-form-card .password-input-wrapper .password-toggle {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 24px;
-  height: 24px;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  color: #888888;
-  font-size: initial;
-  font-weight: normal;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: none;
-}
+  .create-roles-heading {
+    align-items: flex-start;
+  }
 
-.ssd-form-card .password-input-wrapper .password-toggle:hover {
-  background: transparent;
-  color: #606163;
-}
+  .create-roles-heading-icon {
+    width: 45px;
+    height: 45px;
+  }
 
-.password-toggle svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 1.7;
-}
-
-/* Admin role dropdown */
-.ssd-form-card select {
-  width: 100%;
-  height: 43px;
-  box-sizing: border-box;
-  padding: 12px 13px;
-  border: 1px solid #d9ded5;
-  border-radius: 7px;
-  background: #ffffff;
-  color: #181818;
-  font-size: 14px;
-  outline: none;
-}
-
-.ssd-form-card select:focus {
-  border-color: #74bf44;
-  box-shadow: 0 0 0 2px rgba(116, 191, 68, 0.12);
+  .department-roles-count {
+    padding: 6px 9px;
+    font-size: 10px;
+  }
 }

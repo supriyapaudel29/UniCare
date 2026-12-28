@@ -11,9 +11,11 @@ const generateToken = (user) => {
       id: user._id || 'superadmin',
       accountType: user.accountType,
       role: user.role,
-      department: user.department
-        ? user.department.toString()
-        : null
+      department: user.department?._id
+        ? user.department._id.toString()
+        : user.department
+          ? user.department.toString()
+          : null
     },
     process.env.JWT_SECRET,
     { expiresIn: '1d' }
@@ -29,7 +31,8 @@ const getUserDetails = (user) => ({
   linkedStudent: user.linkedStudent || null,
   accountType: user.accountType,
   role: user.role,
-  department: user.department || null,
+  department: user.department?._id || user.department || null,
+  departmentName: user.department?.name || null,
   mustChangePassword: user.mustChangePassword || false
 });
 
@@ -69,7 +72,7 @@ const login = async (req, res) => {
 
     const user = await User.findOne({
       email: normalizedEmail
-    });
+    }).populate('department', 'name');
 
     if (!user) {
       return res.status(401).json({
@@ -100,7 +103,7 @@ const login = async (req, res) => {
   }
 };
 
-// DEPARTMENT ADMIN CREATES A ROLE WITHIN THEIR DEPARTMENT
+// DEPARTMENT ADMIN CREATES A ROLE AND ITS ADMIN ACCOUNT
 const createAdminRole = async (req, res) => {
   try {
     if (
@@ -113,15 +116,27 @@ const createAdminRole = async (req, res) => {
       });
     }
 
-    const { displayName } = req.body;
+    const { displayName, email, password } = req.body;
 
-    if (!displayName || !displayName.trim()) {
+    if (!displayName || !email || !password) {
       return res.status(400).json({
-        message: 'Please enter a role name.'
+        message: 'Please fill in all required fields.'
       });
     }
 
     const cleanDisplayName = displayName.trim();
+
+    if (cleanDisplayName.length < 2) {
+      return res.status(400).json({
+        message: 'Role name must be at least 2 characters long.'
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        message: 'Password must be at least 8 characters long.'
+      });
+    }
 
     const normalizedRole = cleanDisplayName
       .toLowerCase()
@@ -150,6 +165,18 @@ const createAdminRole = async (req, res) => {
       });
     }
 
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const existingUser = await User.findOne({
+      email: normalizedEmail
+    });
+
+    if (existingUser) {
+      return res.status(409).json({
+        message: 'Email already registered.'
+      });
+    }
+
     const existingRole = await AdminRole.findOne({
       department: req.user.department,
       role: normalizedRole
@@ -161,6 +188,8 @@ const createAdminRole = async (req, res) => {
       });
     }
 
+    const hashedPassword = await bcrypt.hash(password, 10);
+
     const newRole = new AdminRole({
       role: normalizedRole,
       displayName: cleanDisplayName,
@@ -170,22 +199,42 @@ const createAdminRole = async (req, res) => {
 
     await newRole.save();
 
-    return res.status(201).json({
-      message: 'Department role created successfully!',
-      role: newRole
-    });
+    try {
+      const newAdmin = new User({
+        fullName: cleanDisplayName,
+        email: normalizedEmail,
+        password: hashedPassword,
+        mustChangePassword: true,
+        accountType: 'admin',
+        role: normalizedRole,
+        department: req.user.department,
+        createdBy: req.user.id
+      });
+
+      await newAdmin.save();
+
+      return res.status(201).json({
+        message: 'Department role and Admin account created successfully!',
+        role: newRole,
+        user: getUserDetails(newAdmin)
+      });
+
+    } catch (accountError) {
+      await AdminRole.findByIdAndDelete(newRole._id);
+      throw accountError;
+    }
 
   } catch (error) {
     console.error('Create Department Role error:', error);
 
     if (error.code === 11000) {
       return res.status(409).json({
-        message: 'This role already exists in your department.'
+        message: 'Role or email already exists.'
       });
     }
 
     return res.status(500).json({
-      message: 'Server error while creating department role.'
+      message: 'Server error while creating department role and account.'
     });
   }
 };
@@ -257,7 +306,6 @@ const createAdmin = async (req, res) => {
 
     let assignedDepartment = null;
 
-    // DEPARTMENT ADMIN ACCOUNT
     if (normalizedRole === 'department_admin') {
       if (!departmentId) {
         return res.status(400).json({
@@ -272,6 +320,7 @@ const createAdmin = async (req, res) => {
           message: 'Selected department was not found.'
         });
       }
+
     } else if (!builtInRoles.includes(normalizedRole)) {
       return res.status(400).json({
         message: 'Invalid Admin role.'
